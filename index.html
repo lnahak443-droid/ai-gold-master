@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d16"><title>AI GOLD MASTER</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#111827;--line:#253247;--gold:#e6b84a;--muted:#91a0b5;--green:#21c58e;--red:#f36b75}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef3fb;font:14px system-ui,Arial}
+header{padding:16px 16px 12px;background:#0d1421;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:18px;font-weight:800;letter-spacing:.5px}.brand b{color:var(--gold)}.sub{font-size:11px;color:var(--muted);margin-top:3px}
+.pill{border:1px solid #755d2b;color:var(--gold);padding:6px 9px;border-radius:20px;font-size:11px}
+main{padding:12px;max-width:1000px;margin:auto}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.price{font-size:22px;font-weight:750}.muted{color:var(--muted);font-size:12px}
+select,input,button{background:#0b1220;color:#edf2fa;border:1px solid #33445e;border-radius:9px;padding:10px;font:inherit}
+button{cursor:pointer}button.primary{background:#9b7425;border-color:#c99b3b;color:#fff;font-weight:700}
+button:disabled{opacity:.5}
+#chart{height:390px;width:100%}.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.toolbar button{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:10px}.stat small{color:var(--muted);display:block}.stat strong{font-size:16px}
+.signal{font-size:16px;font-weight:800}.buy{color:var(--green)}.sell{color:var(--red)}.neutral{color:var(--gold)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.level{background:#0b1220;border-radius:9px;padding:9px}.level small{display:block;color:var(--muted);font-size:10px}.level b{font-size:13px}
+.note{font-size:11px;line-height:1.5;color:var(--muted)}.status{font-size:12px;color:var(--muted);margin-top:8px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+@media(max-width:520px){#chart{height:340px}.grid{grid-template-columns:1fr 1fr}.levels{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<header><div><div class="brand">AI <b>GOLD MASTER</b></div><div class="sub">Delta Exchange India · XAUTUSD Perpetual</div></div><span class="pill">DEMO FIRST</span></header>
+<main>
+<section class="card">
+ <div class="topline"><div><div class="muted">XAUTUSD · USD</div><div class="price" id="lastPrice">—</div></div><div style="text-align:right"><div class="muted">डेटा स्रोत</div><b id="feed">कनेक्ट हो रहा है…</b></div></div>
+ <div class="toolbar">
+  <button data-tf="1m">1m</button><button data-tf="5m" class="primary">5m</button><button data-tf="15m">15m</button><button data-tf="1h">1H</button><button data-tf="4h">4H</button>
+  <button id="refresh">↻ Refresh</button>
+ </div>
+ <div id="chart"></div>
+ <div class="status" id="chartStatus">लाइव/ऐतिहासिक कैंडल लोड हो रहे हैं…</div>
+</section>
+<section class="card">
+ <div class="topline"><b>AI Pattern & Trade Plan</b><button class="primary" id="analyze">Analyze Chart</button></div>
+ <div class="signal neutral" id="signal">अभी विश्लेषण नहीं हुआ</div>
+ <div class="muted" id="pattern">कैंडल डेटा आने के बाद पैटर्न स्कैन होगा।</div>
+ <div class="levels">
+  <div class="level"><small>ENTRY</small><b id="entry">—</b></div>
+  <div class="level"><small>STOP LOSS</small><b id="sl">—</b></div>
+  <div class="level"><small>TARGET 1</small><b id="tp1">—</b></div>
+  <div class="level"><small>TARGET 2</small><b id="tp2">—</b></div>
+  <div class="level"><small>TARGET 3</small><b id="tp3">—</b></div>
+  <div class="level"><small>TARGET 4</small><b id="tp4">—</b></div>
+ </div>
+ <p class="note">ये शुरुआती rule-based तकनीकी संकेत हैं, प्रमाणित AI मॉडल नहीं। पैटर्न अनुमानित है; हर सिग्नल को Demo/Backtest में जाँचे बिना ट्रेड न करें। चार्ट पर Entry/SL/TP लाइनें Analyze के बाद बनेंगी।</p>
+</section>
+<section class="card">
+ <b>Risk Calculator · अधिकतम 0.5%</b>
+ <div class="grid" style="margin-top:10px">
+  <div><label>Demo balance (USD)</label><input id="balance" type="number" min="1" value="1000" style="width:100%"></div>
+  <div><label>Risk % (अधिकतम 0.5)</label><input id="risk" type="number" min="0.1" max="0.5" step="0.1" value="0.5" style="width:100%"></div>
+ </div>
+ <div class="stat" style="margin-top:9px"><small>Risk amount</small><strong id="riskAmount">$5.00</strong></div>
+</section>
+<section class="card">
+ <b>स्थिति और सुरक्षा</b>
+ <p class="note">इस बिल्ड में ऑर्डर भेजना बंद है। API Secret/Key ऐप में न डालें। डेमो ट्रेडिंग, वास्तविक backtest metrics, private account connection और real-order execution को अलग सुरक्षित backend व सत्यापन के बाद जोड़ा जाएगा।</p>
+ <div class="row"><span class="pill">Real Trading: OFF</span><span class="pill">Auto Orders: OFF</span><span class="pill">Risk Cap: 0.5%</span></div>
+</section>
+</main>
+<script>
+const API='https://api.india.delta.exchange/v2/history/candles';
+let tf='5m', candles=[], series=null, chart=null, priceLines=[];
+const $=id=>document.getElementById(id);
+function initChart(){
+ const el=$('chart');
+ chart=LightweightCharts.createChart(el,{layout:{background:{color:'#111827'},textColor:'#aab8cc'},grid:{vertLines:{color:'#1d2a3d'},horzLines:{color:'#1d2a3d'}},rightPriceScale:{borderColor:'#34445b'},timeScale:{borderColor:'#34445b',timeVisible:true,secondsVisible:false},crosshair:{mode:0}});
+ series=chart.addCandlestickSeries({upColor:'#20b889',downColor:'#ed6674',borderUpColor:'#20b889',borderDownColor:'#ed6674',wickUpColor:'#20b889',wickDownColor:'#ed6674'});
+ new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth})).observe(el);
+}
+function clearLines(){priceLines.forEach(x=>{try{series.removePriceLine(x)}catch(e){}});priceLines=[]}
+function addLine(price,title,color){priceLines.push(series.createPriceLine({price,title,lineWidth:2,lineStyle:2,axisLabelVisible:true,color}));}
+async function load(){
+ $('feed').textContent='Delta REST';
+ $('chartStatus').textContent='कैंडल डाउनलोड हो रहे हैं…';
+ try{
+  const end=Math.floor(Date.now()/1000), mins=({ '1m':1,'5m':5,'15m':15,'1h':60,'4h':240})[tf];
+  const start=end-mins*60*500;
+  const url=`${API}?resolution=${tf}&symbol=XAUTUSD&start=${start}&end=${end}`;
+  const r=await fetch(url,{headers:{Accept:'application/json'}});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const j=await r.json(); if(!j.success||!Array.isArray(j.result))throw Error('API response invalid');
+  candles=j.result.map(c=>({time:Number(c.time),open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close)})).filter(c=>Number.isFinite(c.time)&&c.close>0).sort((a,b)=>a.time-b.time);
+  if(!candles.length)throw Error('No candles for XAUTUSD');
+  series.setData(candles); chart.timeScale().fitContent();
+  $('lastPrice').textContent=candles.at(-1).close.toFixed(2);
+  $('chartStatus').textContent=`${candles.length} candles · ${tf} · ${new Date(candles.at(-1).time*1000).toLocaleString()}`;
+  $('feed').textContent='Connected';
+ }catch(e){$('feed').textContent='Unavailable';$('chartStatus').textContent='डेटा लोड नहीं हुआ: '+e.message+'. नेटवर्क/CORS या API availability जाँचें।';}
+}
+function analyze(){
+ if(candles.length<40){$('signal').textContent='पर्याप्त डेटा नहीं';return}
+ const a=candles.slice(-40), last=a.at(-1), prev=a.at(-2);
+ const ranges=a.map(c=>c.high-c.low), atr=ranges.slice(-14).reduce((x,y)=>x+y,0)/14;
+ const highs=a.slice(-20).map(c=>c.high), lows=a.slice(-20).map(c=>c.low);
+ const resistance=Math.max(...highs.slice(0,-2)), support=Math.min(...lows.slice(0,-2));
+ const ema=(arr,n)=>{let k=2/(n+1),v=arr[0];for(let i=1;i<arr.length;i++)v=arr[i]*k+v*(1-k);return v};
+ const closes=a.map(c=>c.close), fast=ema(closes.slice(-20),8), slow=ema(closes.slice(-20),18);
+ let side='WAIT', pattern='Range / confirmation pending', entry=last.close, sl=0, t=[];
+ if(last.close>resistance && prev.close<=resistance){side='BUY';pattern='Bullish range breakout';entry=last.close;sl=Math.min(support,entry-1.5*atr)}
+ else if(last.close<support && prev.close>=support){side='SELL';pattern='Bearish range breakdown';entry=last.close;sl=Math.max(resistance,entry+1.5*atr)}
+ else if(fast>slow && last.close>fast){side='BUY';pattern='Bullish EMA trend (not a confirmed chart pattern)';sl=entry-1.5*atr}
+ else if(fast<slow && last.close<fast){side='SELL';pattern='Bearish EMA trend (not a confirmed chart pattern)';sl=entry+1.5*atr}
+ const risk=Math.abs(entry-sl);
+ if(side==='BUY')t=[1,2,3,4].map(x=>entry+risk*x);
+ if(side==='SELL')t=[1,2,3,4].map(x=>entry-risk*x);
+ $('signal').textContent=side==='WAIT'?'WAIT — no confirmed setup':side+' SETUP';
+ $('signal').className='signal '+(side==='BUY'?'buy':side==='SELL'?'sell':'neutral');
+ $('pattern').textContent=pattern+' · ATR '+atr.toFixed(2);
+ $('entry').textContent=entry.toFixed(2);$('sl').textContent=side==='WAIT'?'—':sl.toFixed(2);
+ ['tp1','tp2','tp3','tp4'].forEach((id,i)=>$(id).textContent=t[i]===undefined?'—':t[i].toFixed(2));
+ clearLines();if(side!=='WAIT'){addLine(entry,'ENTRY',side==='BUY'?'#21c58e':'#f36b75');addLine(sl,'SL','#f36b75');t.forEach((p,i)=>addLine(p,'TP'+(i+1),'#e6b84a'));}
+}
+function riskCalc(){let b=Math.max(0,Number($('balance').value)||0),r=Math.min(.5,Math.max(0,Number($('risk').value)||0));$('risk').value=r;$('riskAmount').textContent='$'+(b*r/100).toFixed(2)}
+document.querySelectorAll('[data-tf]').forEach(b=>b.addEventListener('click',()=>{tf=b.dataset.tf;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('primary',x===b));load()}));
+$('refresh').onclick=load;$('analyze').onclick=analyze;$('balance').oninput=riskCalc;$('risk').oninput=riskCalc;
+initChart();riskCalc();load();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
