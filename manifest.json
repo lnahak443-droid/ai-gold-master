@@ -1,9 +1,9 @@
 {
-  "name": "AI GOLD MASTER Demo",
+  "name": "AI GOLD MASTER Fast Scalping Demo",
   "short_name": "Gold Master",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#080d17",
-  "theme_color": "#0b1220",
-  "description": "Gold chart and demo level calculator. No real trading."
+  "theme_color": "#080d17",
+  "description": "Gold chart with 1M, 5M, 15M quick timeframe controls. Demo only."
 }
