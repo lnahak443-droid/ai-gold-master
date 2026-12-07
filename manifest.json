@@ -1,9 +1,9 @@
 {
-  "name": "AI GOLD MASTER Fast Scalping Demo",
-  "short_name": "Gold Master",
+  "name": "AI GOLD MASTER PRO Demo",
+  "short_name": "Gold Master PRO",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#080d17",
   "theme_color": "#080d17",
-  "description": "Gold chart with 1M, 5M, 15M quick timeframe controls. Demo only."
+  "description": "Full-screen chart, candle pattern labels and demo levels from public Delta Exchange candle data."
 }
